@@ -5,246 +5,787 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Minecraft - Eaglercraft</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Конечно! Вот HTML-файл, который воссоздает внешний вид главного меню Minecraft из ваших скриншотов.
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
 
-Этот код включает в себя:
-*   Фон, похожий на размытый игровой мир.
-*   Логотип "MINECRAFT" с подзаголовком "eaglercraft javascript runtime".
-*   Кнопки меню: "Singleplayer", "Multiplayer", "Options...", "Edit Profile".
-*   Текст в левом нижнем углу с информацией о версии.
-*   Текст об авторских правах в правом нижнем углу.
-*   Иконки в верхних углах, имитирующие интерфейс с мобильных устройств.
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
 
-Просто сохраните этот код в файл с расширением `.html` (например, `minecraft_menu.html`) и откройте его в любом веб-браузере.
+body {
+    font-family: 'VT323', monospace;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+}
 
-```html
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Minecraft Menu</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+/* ===== ЗАГРУЗОЧНЫЙ ЭКРАН MOJANG ===== */
+#splash-screen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    transition: opacity 0.5s;
+}
 
-        body {
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #000;
-            font-family: 'VT323', monospace;
-            color: white;
-            overflow: hidden;
-            user-select: none;
-        }
+#splash-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
 
-        .game-container {
-            position: relative;
-            width: 100%;
-            max-width: 1280px;
-            aspect-ratio: 16 / 9;
-            background-image: url('https://i.imgur.com/7kXv5gE.jpg'); /* Размытый фон мира */
-            background-size: cover;
-            background-position: center;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-        }
+.mojang-logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
 
-        .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
+.mojang-icon {
+    width: 80px;
+    height: 80px;
+    background: #e32020;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
 
-        .logo-container {
-            text-align: center;
-            margin-bottom: 40px;
-        }
+.mojang-icon::before {
+    content: '';
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: #fff;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    top: 15px;
+    left: 10px;
+}
 
-        .logo {
-            font-size: 120px;
-            font-weight: bold;
-            letter-spacing: 5px;
-            text-shadow: 4px 4px 0px #3f3f3f, -2px -2px 0px #a0a0a0;
-            color: #dcdcdc;
-            position: relative;
-            line-height: 1;
-        }
+.mojang-icon::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #e32020;
+    border-radius: 50%;
+    top: 22px;
+    left: 22px;
+}
 
-        .logo::after {
-            content: '';
-            position: absolute;
-            top: 15px;
-            right: -10px;
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #ffff00 50%, #c0c0c0 50%);
-            transform: rotate(45deg);
-            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 25% 50%);
-        }
+.mojang-text {
+    font-size: 100px;
+    font-weight: 900;
+    color: #1a1a1a;
+    letter-spacing: 5px;
+    font-family: Arial, sans-serif;
+}
 
-        .subtitle {
-            font-size: 24px;
-            color: #a0a0a0;
-            margin-top: 10px;
-            text-shadow: 2px 2px 0px #000;
-        }
+/* ===== ГЛАВНОЕ МЕНЮ ===== */
+#main-menu {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: none;
+}
 
-        .menu-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            width: 400px;
-        }
+#main-menu.active {
+    display: block;
+}
 
-        .button-row {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-        }
+.menu-bg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: 
+        radial-gradient(ellipse at 30% 60%, #2a5a2a 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 40%, #8a8a7a 0%, transparent 40%),
+        radial-gradient(ellipse at 20% 80%, #1a3a6a 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 70%, #3a6a3a 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 50%, #5a7a5a 0%, transparent 60%),
+        linear-gradient(180deg, #87CEEB 0%, #6aa84f 40%, #4a8a4a 60%, #2a5a2a 100%);
+    filter: blur(8px);
+    transform: scale(1.1);
+}
 
-        .btn {
-            background: linear-gradient(to bottom, #8b8b8b, #5e5e5e);
-            border: 2px solid #000;
-            border-top-color: #a0a0a0;
-            border-left-color: #a0a0a0;
-            border-bottom-color: #3a3a3a;
-            border-right-color: #3a3a3a;
-            color: white;
-            font-family: 'VT323', monospace;
-            font-size: 28px;
-            padding: 10px 20px;
-            cursor: pointer;
-            text-shadow: 2px 2px 0px #3f3f3f;
-            width: 100%;
-            transition: all 0.1s;
-            box-sizing: border-box;
-        }
+.menu-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.15);
+}
 
-        .btn:hover {
-            background: linear-gradient(to bottom, #9c9c9c, #6f6f6f);
-        }
+/* Верхние иконки */
+.top-icons {
+    position: absolute;
+    top: 15px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 10;
+}
 
-        .btn:active {
-            border-top-color: #3a3a3a;
-            border-left-color: #3a3a3a;
-            border-bottom-color: #a0a0a0;
-            border-right-color: #a0a0a0;
-            transform: translateY(2px);
-        }
+.icon-left, .icon-right {
+    display: flex;
+    gap: 12px;
+}
 
-        .icon-btn {
-            width: 50px;
-            height: 50px;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 30px;
-        }
+.top-icon {
+    width: 55px;
+    height: 55px;
+    background: rgba(120, 120, 120, 0.85);
+    border: 3px solid rgba(200, 200, 200, 0.6);
+    border-radius: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 22px;
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
 
-        .bottom-text {
-            position: absolute;
-            bottom: 10px;
-            font-size: 20px;
-            text-shadow: 2px 2px 0px #000;
-        }
+.top-icon.hamburger {
+    font-size: 28px;
+}
 
-        .bottom-left {
-            left: 10px;
-            text-align: left;
-        }
+.top-icon.ladybug {
+    font-size: 30px;
+}
 
-        .bottom-right {
-            right: 10px;
-            text-align: right;
-        }
+.top-icon.pkm {
+    font-size: 20px;
+    font-weight: bold;
+}
 
-        .ui-icons {
-            position: absolute;
-            top: 10px;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            padding: 0 10px;
-            box-sizing: border-box;
-        }
+.top-icon.keyboard {
+    font-size: 24px;
+}
 
-        .icon-group {
-            display: flex;
-            gap: 10px;
-        }
+.top-icon.fullscreen {
+    font-size: 24px;
+}
 
-        .icon {
-            width: 50px;
-            height: 50px;
-            background: rgba(100, 100, 100, 0.7);
-            border: 2px solid #fff;
-            border-radius: 10px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 24px;
-            cursor: pointer;
-        }
+/* Логотип */
+.logo-area {
+    position: absolute;
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 10;
+}
 
-        .ladybug {
-            color: red;
-        }
+.mc-logo {
+    font-size: 110px;
+    font-weight: 900;
+    color: #c8c8c8;
+    letter-spacing: 8px;
+    text-shadow: 
+        4px 4px 0 #3a3a3a,
+        -2px -2px 0 #e0e0e0,
+        2px -2px 0 #d0d0d0,
+        -2px 2px 0 #505050,
+        0 6px 0 #2a2a2a;
+    position: relative;
+    display: inline-block;
+    font-family: 'VT323', monospace;
+}
 
-    </style>
+.mc-logo .sword {
+    position: absolute;
+    right: -20px;
+    top: 10px;
+    width: 30px;
+    height: 80px;
+    transform: rotate(30deg);
+}
+
+.sword-blade {
+    width: 8px;
+    height: 50px;
+    background: linear-gradient(90deg, #ffd700, #ffed4a, #ffd700);
+    margin: 0 auto;
+    position: relative;
+}
+
+.sword-handle {
+    width: 20px;
+    height: 6px;
+    background: #8B4513;
+    margin: 0 auto;
+}
+
+.sword-guard {
+    width: 24px;
+    height: 4px;
+    background: #ffd700;
+    margin: 0 auto;
+}
+
+.subtitle-box {
+    background: rgba(80, 60, 40, 0.85);
+    padding: 4px 15px;
+    margin-top: 5px;
+    display: inline-block;
+}
+
+.subtitle-text {
+    font-size: 22px;
+    color: #d0d0d0;
+    letter-spacing: 2px;
+}
+
+/* Кнопки меню */
+.menu-buttons {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 10;
+    width: 420px;
+}
+
+.mc-btn {
+    width: 100%;
+    height: 48px;
+    background: linear-gradient(180deg, #8a8a8a 0%, #6a6a6a 40%, #5a5a5a 60%, #4a4a4a 100%);
+    border: 3px solid #1a1a1a;
+    border-top-color: #9a9a9a;
+    border-left-color: #8a8a8a;
+    border-right-color: #3a3a3a;
+    border-bottom-color: #2a2a2a;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 26px;
+    cursor: pointer;
+    text-shadow: 2px 2px 0 #3a3a3a;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: filter 0.1s;
+    image-rendering: pixelated;
+}
+
+.mc-btn:hover {
+    background: linear-gradient(180deg, #9a9a9a 0%, #7a7a7a 40%, #6a6a6a 60%, #5a5a5a 100%);
+    border-top-color: #aaaaaa;
+    border-left-color: #9a9a9a;
+}
+
+.mc-btn:active {
+    background: linear-gradient(180deg, #5a5a5a 0%, #4a4a4a 100%);
+    border-top-color: #2a2a2a;
+    border-left-color: #3a3a3a;
+    border-right-color: #8a8a8a;
+    border-bottom-color: #9a9a9a;
+}
+
+.btn-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.btn-row .mc-btn {
+    flex: 1;
+}
+
+.btn-icon {
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    background: linear-gradient(180deg, #8a8a8a 0%, #6a6a6a 40%, #5a5a5a 60%, #4a4a4a 100%);
+    border: 3px solid #1a1a1a;
+    border-top-color: #9a9a9a;
+    border-left-color: #8a8a8a;
+    border-right-color: #3a3a3a;
+    border-bottom-color: #2a2a2a;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    font-size: 24px;
+}
+
+.btn-icon img {
+    width: 28px;
+    height: 28px;
+}
+
+/* Нижний текст */
+.bottom-left-text {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    font-size: 20px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    z-index: 10;
+    line-height: 1.3;
+}
+
+.bottom-right-text {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    font-size: 20px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    z-index: 10;
+    text-align: right;
+    line-height: 1.3;
+}
+
+/* ===== ЭКРАН EDIT PROFILE ===== */
+#edit-profile {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: none;
+}
+
+#edit-profile.active {
+    display: block;
+}
+
+.dirt-bg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: #5c4033;
+    background-image: 
+        repeating-linear-gradient(
+            0deg,
+            transparent,
+            transparent 16px,
+            rgba(0,0,0,0.1) 16px,
+            rgba(0,0,0,0.1) 17px
+        ),
+        repeating-linear-gradient(
+            90deg,
+            transparent,
+            transparent 16px,
+            rgba(0,0,0,0.1) 16px,
+            rgba(0,0,0,0.1) 17px
+        );
+    image-rendering: pixelated;
+}
+
+.dirt-bg::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: 
+        radial-gradient(circle at 20% 30%, #6b4e3d 2px, transparent 2px),
+        radial-gradient(circle at 60% 20%, #4a3228 3px, transparent 3px),
+        radial-gradient(circle at 80% 60%, #7a5a45 2px, transparent 2px),
+        radial-gradient(circle at 40% 70%, #5a3d2e 3px, transparent 3px),
+        radial-gradient(circle at 10% 80%, #6b4e3d 2px, transparent 2px),
+        radial-gradient(circle at 90% 40%, #4a3228 2px, transparent 2px),
+        radial-gradient(circle at 50% 50%, #7a5a45 3px, transparent 3px),
+        radial-gradient(circle at 30% 90%, #5a3d2e 2px, transparent 2px),
+        radial-gradient(circle at 70% 80%, #6b4e3d 3px, transparent 3px),
+        radial-gradient(circle at 85% 15%, #4a3228 2px, transparent 2px);
+    background-size: 100px 100px;
+}
+
+.ep-title {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 32px;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    z-index: 10;
+    letter-spacing: 2px;
+}
+
+.ep-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    z-index: 10;
+}
+
+.skin-preview {
+    width: 160px;
+    height: 240px;
+    background: #1a1a2e;
+    border: 3px solid #555;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.skin-preview-label {
+    position: absolute;
+    top: -22px;
+    left: 0;
+    font-size: 20px;
+    color: #aaa;
+    text-shadow: 1px 1px 0 #000;
+}
+
+/* Персонаж - слизень в костюме */
+.character {
+    position: relative;
+    width: 80px;
+    height: 160px;
+}
+
+.char-head {
+    width: 50px;
+    height: 50px;
+    background: #5a9e3e;
+    margin: 0 auto;
+    position: relative;
+    border: 2px solid #3a7a2a;
+}
+
+.char-head::before {
+    content: '';
+    position: absolute;
+    top: 15px;
+    left: 10px;
+    width: 10px;
+    height: 10px;
+    background: #1a1a1a;
+    border-radius: 50%;
+    box-shadow: 20px 0 0 #1a1a1a;
+}
+
+.char-head::after {
+    content: '';
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 6px;
+    background: #1a1a1a;
+    border-radius: 2px;
+}
+
+.char-body {
+    width: 50px;
+    height: 55px;
+    background: #2a2a2a;
+    margin: 0 auto;
+    position: relative;
+    border: 2px solid #1a1a1a;
+}
+
+.char-body::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 20px;
+    background: #8B0000;
+}
+
+.char-body::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #2a2a2a 30%, #3a3a3a 30%, #3a3a3a 35%, #2a2a2a 35%, #2a2a2a 65%, #3a3a3a 65%, #3a3a3a 70%, #2a2a2a 70%);
+}
+
+.char-legs {
+    width: 50px;
+    height: 50px;
+    margin: 0 auto;
+    display: flex;
+    gap: 4px;
+}
+
+.char-leg {
+    width: 22px;
+    height: 50px;
+    background: #2a2a2a;
+    border: 2px solid #1a1a1a;
+}
+
+.char-arms {
+    position: absolute;
+    top: 55px;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 -10px;
+}
+
+.char-arm {
+    width: 18px;
+    height: 45px;
+    background: #2a2a2a;
+    border: 2px solid #1a1a1a;
+}
+
+.char-arm.left {
+    margin-left: -12px;
+}
+
+.char-arm.right {
+    margin-right: -12px;
+}
+
+.ep-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 300px;
+}
+
+.form-group label {
+    font-size: 22px;
+    color: #ccc;
+    text-shadow: 1px 1px 0 #000;
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-input {
+    width: 100%;
+    height: 42px;
+    background: #1a1a1a;
+    border: 3px solid #555;
+    border-top-color: #222;
+    border-left-color: #222;
+    border-right-color: #777;
+    border-bottom-color: #777;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 24px;
+    padding: 5px 10px;
+    outline: none;
+}
+
+.form-input:focus {
+    border-color: #888;
+}
+
+.form-select {
+    width: 100%;
+    height: 42px;
+    background: #1a1a1a;
+    border: 3px solid #555;
+    border-top-color: #222;
+    border-left-color: #222;
+    border-right-color: #777;
+    border-bottom-color: #777;
+    color: #fff;
+    font-family: 'VT323', monospace;
+    font-size: 24px;
+    padding: 5px 10px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='white' d='M5 7l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+}
+
+.form-select option {
+    background: #1a1a1a;
+    color: #fff;
+}
+
+.btn-row-ep {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-row-ep .mc-btn {
+    flex: 1;
+    height: 42px;
+    font-size: 22px;
+}
+
+.btn-done {
+    width: 100%;
+    max-width: 400px;
+    margin-top: 10px;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .mc-logo { font-size: 60px; }
+    .menu-buttons { width: 300px; }
+    .mojang-text { font-size: 60px; }
+    .ep-content { flex-direction: column; align-items: center; }
+}
+</.style>
 </head>
 <body>
 
-    <div class="game-container">
-        <div class="ui-icons">
-            <div class="icon-group">
-                <div class="icon">☰</div>
-                <div class="icon ladybug">🐞</div>
-            </div>
-            <div class="icon-group">
-                <div class="icon">ПКМ</div>
-                <div class="icon">⌨️</div>
-                <div class="icon">⛶</div>
+<!-- ЗАГРУЗОЧНЫЙ ЭКРАН -->
+<div id="splash-screen">
+    <div class="mojang-logo">
+        <div class="mojang-icon"></div>
+        <div class="mojang-text">MOJANG</div>
+    </div>
+</div>
+
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div id="main-menu" class="active">
+    <div class="menu-bg"></div>
+    <div class="menu-overlay"></div>
+    
+    <div class="top-icons">
+        <div class="icon-left">
+            <div class="top-icon hamburger">☰</div>
+            <div class="top-icon ladybug">🐞</div>
+        </div>
+        <div class="icon-right">
+            <div class="top-icon pkm">ПКМ</div>
+            <div class="top-icon keyboard">⌨</div>
+            <div class="top-icon fullscreen">⛶</div>
+        </div>
+    </div>
+
+    <div class="logo-area">
+        <div class="mc-logo">
+            MINECRAFT
+            <div class="sword">
+                <div class="sword-blade"></div>
+                <div class="sword-guard"></div>
+                <div class="sword-handle"></div>
             </div>
         </div>
+        <div class="subtitle-box">
+            <span class="subtitle-text">eaglercraft javascript runtime</span>
+        </div>
+    </div>
 
-        <div class="overlay">
-            <div class="logo-container">
-                <div class="logo">MINECRAFT</div>
-                <div class="subtitle">eaglercraft javascript runtime</div>
-            </div>
+    <div class="menu-buttons">
+        <button class="mc-btn" onclick="alert('Singleplayer')">Singleplayer</button>
+        <button class="mc-btn" onclick="alert('Multiplayer')">Multiplayer</button>
+        <div class="btn-row">
+            <div class="btn-icon">🌐</div>
+            <button class="mc-btn" onclick="alert('Options')">Options...</button>
+            <button class="mc-btn" onclick="showEditProfile()">Edit Profile</button>
+        </div>
+    </div>
 
-            <div class="menu-buttons">
-                <button class="btn">Singleplayer</button>
-                <button class="btn">Multiplayer</button>
-                <div class="button-row">
-                    <button class="btn icon-btn">🌍</button>
-                    <button class="btn">Options...</button>
-                    <button class="btn">Edit Profile</button>
+    <div class="bottom-left-text">
+        minecraft 1.5.2<br>
+        eaglercraft 22w43a (cracked)
+    </div>
+    <div class="bottom-right-text">
+        site resources are<br>
+        copyright 2013 Mojang AB
+    </div>
+</div>
+
+<!-- EDIT PROFILE -->
+<div id="edit-profile">
+    <div class="dirt-bg"></div>
+    
+    <div class="top-icons">
+        <div class="icon-left">
+            <div class="top-icon hamburger">☰</div>
+            <div class="top-icon ladybug">🐞</div>
+        </div>
+        <div class="icon-right">
+            <div class="top-icon pkm">ПКМ</div>
+            <div class="top-icon keyboard">⌨</div>
+            <div class="top-icon fullscreen">⛶</div>
+        </div>
+    </div>
+
+    <div class="ep-title">Edit Profile</div>
+
+    <div class="ep-content">
+        <div class="skin-preview">
+            <div class="skin-preview-label">Capes</div>
+            <div class="character">
+                <div class="char-head"></div>
+                <div style="position:relative;">
+                    <div class="char-arm left" style="position:absolute;left:-20px;top:0;"></div>
+                    <div class="char-body"></div>
+                    <div class="char-arm right" style="position:absolute;right:-20px;top:0;"></div>
+                </div>
+                <div class="char-legs">
+                    <div class="char-leg"></div>
+                    <div class="char-leg"></div>
                 </div>
             </div>
         </div>
 
-        <div class="bottom-text bottom-left">
-            minecraft 1.5.2<br>
-            eaglercraft 22w43a (cracked)
-        </div>
-
-        <div class="bottom-text bottom-right">
-            site resources are<br>
-            copyright 2013 Mojang AB
+        <div class="ep-form">
+            <div class="form-group">
+                <label>Screenname</label>
+                <input type="text" class="form-input" value="QarverYeeish84">
+            </div>
+            <div class="form-group">
+                <label>Player Skin</label>
+                <select class="form-select">
+                    <option>Slime</option>
+                    <option>Steve</option>
+                    <option>Alex</option>
+                </select>
+            </div>
+            <div class="btn-row-ep">
+                <button class="mc-btn">Add Skin</button>
+                <button class="mc-btn">Clear List</button>
+            </div>
         </div>
     </div>
 
+    <div style="position:absolute;bottom:30%;left:50%;transform:translateX(-50%);z-index:10;width:400px;">
+        <button class="mc-btn btn-done" onclick="showMainMenu()">Done</button>
+    </div>
+</div>
+
+<script>
+// Загрузочный экран
+setTimeout(() => {
+    document.getElementById('splash-screen').classList.add('hidden');
+    setTimeout(() => {
+        document.getElementById('splash-screen').style.display = 'none';
+    }, 500);
+}, 2500);
+
+function showEditProfile() {
+    document.getElementById('main-menu').classList.remove('active');
+    document.getElementById('edit-profile').classList.add('active');
+}
+
+function showMainMenu() {
+    document.getElementById('edit-profile').classList.remove('active');
+    document.getElementById('main-menu').classList.add('active');
+}
+</script>
+
 </body>
-                      </html>
+                        </html>
