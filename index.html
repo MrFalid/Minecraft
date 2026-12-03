@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minecraft - Eaglercraft</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Конечно! Вот HTML-файл, который воссоздает внешний вид главного меню Minecraft из ваших скриншотов.
+
+Этот код включает в себя:
+*   Фон, похожий на размытый игровой мир.
+*   Логотип "MINECRAFT" с подзаголовком "eaglercraft javascript runtime".
+*   Кнопки меню: "Singleplayer", "Multiplayer", "Options...", "Edit Profile".
+*   Текст в левом нижнем углу с информацией о версии.
+*   Текст об авторских правах в правом нижнем углу.
+*   Иконки в верхних углах, имитирующие интерфейс с мобильных устройств.
+
+Просто сохраните этот код в файл с расширением `.html` (например, `minecraft_menu.html`) и откройте его в любом веб-браузере.
+
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Menu</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #000;
+            font-family: 'VT323', monospace;
+            color: white;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background-image: url('https://i.imgur.com/7kXv5gE.jpg'); /* Размытый фон мира */
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 40%, rgba(0, 0, 0, 0.6) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 120px;
+            font-weight: bold;
+            letter-spacing: 5px;
+            text-shadow: 4px 4px 0px #3f3f3f, -2px -2px 0px #a0a0a0;
+            color: #dcdcdc;
+            position: relative;
+            line-height: 1;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            right: -10px;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #ffff00 50%, #c0c0c0 50%);
+            transform: rotate(45deg);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 25% 50%);
+        }
+
+        .subtitle {
+            font-size: 24px;
+            color: #a0a0a0;
+            margin-top: 10px;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 400px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, #8b8b8b, #5e5e5e);
+            border: 2px solid #000;
+            border-top-color: #a0a0a0;
+            border-left-color: #a0a0a0;
+            border-bottom-color: #3a3a3a;
+            border-right-color: #3a3a3a;
+            color: white;
+            font-family: 'VT323', monospace;
+            font-size: 28px;
+            padding: 10px 20px;
+            cursor: pointer;
+            text-shadow: 2px 2px 0px #3f3f3f;
+            width: 100%;
+            transition: all 0.1s;
+            box-sizing: border-box;
+        }
+
+        .btn:hover {
+            background: linear-gradient(to bottom, #9c9c9c, #6f6f6f);
+        }
+
+        .btn:active {
+            border-top-color: #3a3a3a;
+            border-left-color: #3a3a3a;
+            border-bottom-color: #a0a0a0;
+            border-right-color: #a0a0a0;
+            transform: translateY(2px);
+        }
+
+        .icon-btn {
+            width: 50px;
+            height: 50px;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+        }
+
+        .bottom-text {
+            position: absolute;
+            bottom: 10px;
+            font-size: 20px;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .bottom-left {
+            left: 10px;
+            text-align: left;
+        }
+
+        .bottom-right {
+            right: 10px;
+            text-align: right;
+        }
+
+        .ui-icons {
+            position: absolute;
+            top: 10px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px;
+            box-sizing: border-box;
+        }
+
+        .icon-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(100, 100, 100, 0.7);
+            border: 2px solid #fff;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .ladybug {
+            color: red;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div class="ui-icons">
+            <div class="icon-group">
+                <div class="icon">☰</div>
+                <div class="icon ladybug">🐞</div>
+            </div>
+            <div class="icon-group">
+                <div class="icon">ПКМ</div>
+                <div class="icon">⌨️</div>
+                <div class="icon">⛶</div>
+            </div>
+        </div>
+
+        <div class="overlay">
+            <div class="logo-container">
+                <div class="logo">MINECRAFT</div>
+                <div class="subtitle">eaglercraft javascript runtime</div>
+            </div>
+
+            <div class="menu-buttons">
+                <button class="btn">Singleplayer</button>
+                <button class="btn">Multiplayer</button>
+                <div class="button-row">
+                    <button class="btn icon-btn">🌍</button>
+                    <button class="btn">Options...</button>
+                    <button class="btn">Edit Profile</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-text bottom-left">
+            minecraft 1.5.2<br>
+            eaglercraft 22w43a (cracked)
+        </div>
+
+        <div class="bottom-text bottom-right">
+            site resources are<br>
+            copyright 2013 Mojang AB
+        </div>
+    </div>
+
+</body>
+                      </html>
