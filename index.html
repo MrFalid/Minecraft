@@ -5,16 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Minecraft - Eaglercraft</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+@font-face {
+    font-family: 'Minecraft';
+    src: url('https://cdn.jsdelivr.net/gh/South-Paw/typeface-minecraft@master/Minecraft.woff2') format('woff2');
+}
 
-* { margin:0; padding:0; box-sizing:border-box; user-select:none; }
+* { margin:0; padding:0; box-sizing:border-box; user-select:none; -webkit-user-select:none; }
 
 body {
-    font-family: 'VT323', monospace;
+    font-family: 'Minecraft', 'VT323', monospace;
     overflow: hidden;
     width: 100vw;
     height: 100vh;
     background: #000;
+    image-rendering: pixelated;
 }
 
 /* ===== SPLASH SCREEN ===== */
@@ -23,30 +27,30 @@ body {
     background: #fff;
     display: flex; justify-content: center; align-items: center;
     z-index: 9999;
-    transition: opacity 0.6s;
+    transition: opacity 0.5s;
 }
 #splash.hide { opacity:0; pointer-events:none; }
 
-.mojang-wrap { display:flex; align-items:center; gap:12px; }
+.mojang-wrap { display:flex; align-items:center; gap:10px; }
 .mojang-box {
-    width:72px; height:72px; background:#e32020; border-radius:14px;
+    width:64px; height:64px; background:#e32020; border-radius:10px;
     position:relative; overflow:hidden;
 }
 .mojang-box::before {
     content:''; position:absolute;
-    width:44px; height:44px; background:#fff;
+    width:38px; height:38px; background:#fff;
     border-radius:50% 50% 50% 0;
-    transform:rotate(-45deg); top:14px; left:8px;
+    transform:rotate(-45deg); top:12px; left:6px;
 }
 .mojang-box::after {
     content:''; position:absolute;
-    width:10px; height:10px; background:#e32020;
-    border-radius:50%; top:20px; left:20px;
+    width:8px; height:8px; background:#e32020;
+    border-radius:50%; top:18px; left:18px;
 }
 .mojang-name {
-    font-size:90px; font-weight:900; color:#1a1a1a;
+    font-size:80px; font-weight:900; color:#1a1a1a;
     font-family: Arial, Helvetica, sans-serif;
-    letter-spacing:4px;
+    letter-spacing:3px;
 }
 
 /* ===== MAIN MENU ===== */
@@ -56,129 +60,122 @@ body {
 }
 #menu.on { display:block; }
 
-/* Размытый фон мира Minecraft через CSS */
-.menu-bg {
+/* Фон мира Minecraft через canvas */
+#worldCanvas {
     position:absolute; top:0; left:0; width:100%; height:100%;
-    background:
-        /* Небо */
-        linear-gradient(180deg, #87CEEB 0%, #a8d8ea 25%, #c8e8c8 35%,
-        /* Земля/трава */
-        #5a8a3a 35%, #4a7a2a 45%, #3a6a2a 55%,
-        /* Вода */
-        #2a5a8a 55%, #1a4a7a 70%, #2a6a3a 70%, #3a7a4a 85%, #2a5a2a 100%);
-    filter: blur(12px);
-    transform: scale(1.15);
-}
-
-.menu-bg::after {
-    content:''; position:absolute; top:0; left:0; width:100%; height:100%;
-    background:
-        radial-gradient(ellipse at 75% 30%, rgba(160,150,130,0.7) 0%, transparent 35%),
-        radial-gradient(ellipse at 25% 60%, rgba(40,90,160,0.6) 0%, transparent 40%),
-        radial-gradient(ellipse at 60% 75%, rgba(60,100,50,0.5) 0%, transparent 30%);
+    filter: blur(8px);
+    transform: scale(1.1);
 }
 
 .menu-dim {
     position:absolute; top:0; left:0; width:100%; height:100%;
-    background: rgba(0,0,0,0.2);
+    background: rgba(0,0,0,0.15);
+    pointer-events:none;
 }
 
 /* Верхние иконки */
 .top-bar {
-    position:absolute; top:12px; left:0; right:0;
+    position:absolute; top:10px; left:0; right:0;
     display:flex; justify-content:space-between;
-    padding:0 16px; z-index:20;
+    padding:0 12px; z-index:20;
 }
-.top-group { display:flex; gap:10px; }
+.top-group { display:flex; gap:8px; }
 
 .t-icon {
-    width:52px; height:52px;
-    background: rgba(110,110,110,0.88);
-    border: 2.5px solid rgba(190,190,190,0.55);
-    border-radius: 13px;
+    width:50px; height:50px;
+    background: rgba(100,100,100,0.85);
+    border: 2px solid rgba(180,180,180,0.5);
+    border-radius: 12px;
     display:flex; justify-content:center; align-items:center;
-    cursor:pointer; color:#fff; font-size:20px;
+    cursor:pointer; color:#fff; font-size:18px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
-.t-icon.ham { font-size:26px; }
-.t-icon.bug { font-size:28px; }
-.t-icon.pkm { font-size:18px; font-weight:bold; letter-spacing:1px; }
-.t-icon.kbd { font-size:22px; }
-.t-icon.fs { font-size:22px; }
+.t-icon.ham { font-size:24px; }
+.t-icon.bug { font-size:26px; }
+.t-icon.pkm { font-size:16px; font-weight:bold; letter-spacing:1px; }
+.t-icon.kbd { font-size:20px; }
+.t-icon.fs { font-size:20px; }
+
+.t-icon:active {
+    background: rgba(80,80,80,0.9);
+    transform: scale(0.95);
+}
 
 /* Логотип */
 .logo-wrap {
-    position:absolute; top:7%; left:50%; transform:translateX(-50%);
+    position:absolute; top:8%; left:50%; transform:translateX(-50%);
     text-align:center; z-index:20;
 }
 
 .mc-title {
-    font-size:100px; font-weight:900;
-    color:#c0c0c0;
-    letter-spacing:6px;
+    font-size:90px; font-weight:900;
+    color:#c8c8c8;
+    letter-spacing:5px;
     text-shadow:
-        3px 3px 0 #404040,
-        -1px -1px 0 #e8e8e8,
-        1px -1px 0 #d8d8d8,
-        -1px 1px 0 #505050,
-        0 4px 0 #303030;
+        4px 4px 0 #3a3a3a,
+        -2px -2px 0 #e0e0e0,
+        2px -2px 0 #d0d0d0,
+        -2px 2px 0 #505050,
+        0 6px 0 #2a2a2a;
     position:relative;
     display:inline-block;
-    font-family:'VT323',monospace;
+    font-family:'Minecraft', monospace;
 }
 
-/* Жёлтый меч на логотипе */
+/* Жёлтый меч */
 .mc-title::after {
     content:'';
     position:absolute;
-    right:-15px; top:5px;
-    width:6px; height:70px;
+    right:-10px; top:10px;
+    width:5px; height:60px;
     background: linear-gradient(180deg, #ffe000 0%, #ffd000 50%, #c0a000 100%);
     transform: rotate(25deg);
     border-radius:2px;
-    box-shadow: 0 0 4px rgba(255,224,0,0.5);
 }
 
 .sub-box {
-    background: rgba(70,55,40,0.88);
-    padding:3px 14px;
-    margin-top:4px;
+    background: rgba(60,50,40,0.9);
+    padding:4px 16px;
+    margin-top:6px;
     display:inline-block;
 }
 .sub-text {
-    font-size:20px; color:#d4d4d4;
+    font-size:18px; color:#d4d4d4;
     letter-spacing:1px;
+    font-family:'Minecraft', monospace;
 }
 
-/* Кнопки */
+/* Кнопки Minecraft */
 .btns-wrap {
-    position:absolute; top:40%; left:50%; transform:translateX(-50%);
+    position:absolute; top:42%; left:50%; transform:translateX(-50%);
     display:flex; flex-direction:column; align-items:center;
-    gap:6px; z-index:20; width:400px;
+    gap:6px; z-index:20; width:380px;
 }
 
 .mc-btn {
-    width:100%; height:46px;
-    background: linear-gradient(180deg, #8a8a8a 0%, #707070 45%, #585858 55%, #484848 100%);
-    border: 3px solid #1a1a1a;
-    border-top-color:#9a9a9a;
-    border-left-color:#888;
-    border-right-color:#333;
-    border-bottom-color:#222;
+    width:100%; height:44px;
+    background: linear-gradient(180deg, #8a8a8a 0%, #707070 50%, #585858 100%);
+    border: 2px solid #000;
+    border-top-color:#aaa;
+    border-left-color:#999;
+    border-right-color:#444;
+    border-bottom-color:#333;
     color:#fff;
-    font-family:'VT323',monospace;
-    font-size:24px;
+    font-family:'Minecraft', monospace;
+    font-size:22px;
     cursor:pointer;
     text-shadow: 2px 2px 0 #3a3a3a;
     letter-spacing:1px;
     display:flex; justify-content:center; align-items:center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
 }
 .mc-btn:hover {
-    background: linear-gradient(180deg, #9a9a9a 0%, #808080 45%, #686868 55%, #585858 100%);
+    background: linear-gradient(180deg, #9a9a9a 0%, #808080 50%, #686868 100%);
 }
 .mc-btn:active {
     background: linear-gradient(180deg, #585858 0%, #484848 100%);
-    border-top-color:#222; border-left-color:#333;
-    border-right-color:#888; border-bottom-color:#9a9a9a;
+    border-top-color:#333; border-left-color:#444;
+    border-right-color:#999; border-bottom-color:#aaa;
 }
 
 .btn-row {
@@ -187,27 +184,35 @@ body {
 .btn-row .mc-btn { flex:1; }
 
 .btn-globe {
-    width:46px; min-width:46px; height:46px;
-    background: linear-gradient(180deg, #8a8a8a 0%, #707070 45%, #585858 55%, #484848 100%);
-    border: 3px solid #1a1a1a;
-    border-top-color:#9a9a9a; border-left-color:#888;
-    border-right-color:#333; border-bottom-color:#222;
+    width:44px; min-width:44px; height:44px;
+    background: linear-gradient(180deg, #8a8a8a 0%, #707070 50%, #585858 100%);
+    border: 2px solid #000;
+    border-top-color:#aaa; border-left-color:#999;
+    border-right-color:#444; border-bottom-color:#333;
     display:flex; justify-content:center; align-items:center;
-    cursor:pointer; font-size:22px;
+    cursor:pointer; font-size:20px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.btn-globe:active {
+    background: linear-gradient(180deg, #585858 0%, #484848 100%);
+    border-top-color:#333; border-left-color:#444;
+    border-right-color:#999; border-bottom-color:#aaa;
 }
 
 /* Нижний текст */
 .bl-text {
-    position:absolute; bottom:10px; left:10px;
-    font-size:18px; color:#fff;
+    position:absolute; bottom:8px; left:8px;
+    font-size:16px; color:#fff;
     text-shadow:2px 2px 0 #000;
     z-index:20; line-height:1.3;
+    font-family:'Minecraft', monospace;
 }
 .br-text {
-    position:absolute; bottom:10px; right:10px;
-    font-size:18px; color:#fff;
+    position:absolute; bottom:8px; right:8px;
+    font-size:16px; color:#fff;
     text-shadow:2px 2px 0 #000;
     z-index:20; text-align:right; line-height:1.3;
+    font-family:'Minecraft', monospace;
 }
 
 /* ===== EDIT PROFILE ===== */
@@ -236,27 +241,25 @@ body {
         radial-gradient(circle at 45% 45%, #8a6a55 4px, transparent 4px),
         radial-gradient(circle at 25% 88%, #5a3a28 3px, transparent 3px),
         radial-gradient(circle at 72% 78%, #7a5a48 4px, transparent 4px),
-        radial-gradient(circle at 88% 12%, #5a3a28 3px, transparent 3px),
-        radial-gradient(circle at 60% 90%, #8a6a55 3px, transparent 3px),
-        radial-gradient(circle at 40% 10%, #5a3a28 3px, transparent 3px);
+        radial-gradient(circle at 88% 12%, #5a3a28 3px, transparent 3px);
     background-size: 120px 120px;
 }
 
 .ep-title {
-    position:absolute; top:18px; left:50%; transform:translateX(-50%);
-    font-size:30px; color:#fff;
+    position:absolute; top:16px; left:50%; transform:translateX(-50%);
+    font-size:28px; color:#fff;
     text-shadow:2px 2px 0 #000;
     z-index:20; letter-spacing:2px;
+    font-family:'Minecraft', monospace;
 }
 
 .ep-body {
-    position:absolute; top:50%; left:50%; transform:translate(-50%,-55%);
-    display:flex; gap:50px; align-items:flex-start; z-index:20;
+    position:absolute; top:45%; left:50%; transform:translate(-50%,-50%);
+    display:flex; gap:40px; align-items:flex-start; z-index:20;
 }
 
-/* Превью скина */
 .skin-box {
-    width:150px; height:230px;
+    width:140px; height:220px;
     background:#0a0a1e;
     border:3px solid #555;
     display:flex; flex-direction:column;
@@ -264,16 +267,16 @@ body {
     position:relative;
 }
 .skin-label {
-    position:absolute; top:-20px; left:0;
-    font-size:18px; color:#aaa;
+    position:absolute; top:-18px; left:0;
+    font-size:16px; color:#aaa;
     text-shadow:1px 1px 0 #000;
+    font-family:'Minecraft', monospace;
 }
 
-/* Персонаж: зелёная голова слизня + костюм */
-.char { position:relative; width:70px; height:150px; }
+.char { position:relative; width:60px; height:140px; }
 
 .c-head {
-    width:46px; height:46px;
+    width:40px; height:40px;
     background:#5a9e3e;
     margin:0 auto;
     position:relative;
@@ -281,30 +284,30 @@ body {
 }
 .c-head::before {
     content:''; position:absolute;
-    top:14px; left:9px;
-    width:9px; height:9px;
+    top:12px; left:8px;
+    width:8px; height:8px;
     background:#111; border-radius:50%;
-    box-shadow: 18px 0 0 #111;
+    box-shadow: 16px 0 0 #111;
 }
 .c-head::after {
     content:''; position:absolute;
-    bottom:10px; left:50%; transform:translateX(-50%);
-    width:7px; height:5px;
+    bottom:8px; left:50%; transform:translateX(-50%);
+    width:6px; height:4px;
     background:#111; border-radius:2px;
 }
 
 .c-torso-wrap { position:relative; margin-top:2px; }
 .c-arm-l, .c-arm-r {
     position:absolute; top:0;
-    width:16px; height:42px;
+    width:14px; height:38px;
     background:#2a2a2a;
     border:2px solid #1a1a1a;
 }
-.c-arm-l { left:-18px; }
-.c-arm-r { right:-18px; }
+.c-arm-l { left:-16px; }
+.c-arm-r { right:-16px; }
 
 .c-torso {
-    width:46px; height:50px;
+    width:40px; height:44px;
     background:#2a2a2a;
     border:2px solid #1a1a1a;
     position:relative;
@@ -313,83 +316,77 @@ body {
 .c-torso::before {
     content:''; position:absolute;
     top:4px; left:50%; transform:translateX(-50%);
-    width:10px; height:18px;
+    width:8px; height:16px;
     background:#8B0000;
-}
-/* Полоски костюма */
-.c-torso::after {
-    content:''; position:absolute; top:0; left:0; width:100%; height:100%;
-    background: linear-gradient(90deg,
-        #2a2a2a 28%, #3a3a3a 28%, #3a3a3a 33%, #2a2a2a 33%,
-        #2a2a2a 67%, #3a3a3a 67%, #3a3a3a 72%, #2a2a2a 72%);
 }
 
 .c-legs {
     display:flex; gap:3px; justify-content:center; margin-top:2px;
 }
 .c-leg {
-    width:20px; height:46px;
+    width:18px; height:40px;
     background:#2a2a2a;
     border:2px solid #1a1a1a;
 }
 
-/* Форма */
 .ep-form {
-    display:flex; flex-direction:column; gap:14px;
-    min-width:280px;
+    display:flex; flex-direction:column; gap:12px;
+    min-width:260px;
 }
 .fg label {
-    font-size:20px; color:#ccc;
+    font-size:18px; color:#ccc;
     text-shadow:1px 1px 0 #000;
     display:block; margin-bottom:4px;
+    font-family:'Minecraft', monospace;
 }
 .f-input {
-    width:100%; height:40px;
+    width:100%; height:38px;
     background:#111;
     border:3px solid #555;
     border-top-color:#222; border-left-color:#222;
     border-right-color:#777; border-bottom-color:#777;
     color:#fff;
-    font-family:'VT323',monospace;
-    font-size:22px;
+    font-family:'Minecraft', monospace;
+    font-size:20px;
     padding:4px 8px;
     outline:none;
 }
 .f-input:focus { border-color:#999; }
 
 .f-select {
-    width:100%; height:40px;
+    width:100%; height:38px;
     background:#111;
     border:3px solid #555;
     border-top-color:#222; border-left-color:#222;
     border-right-color:#777; border-bottom-color:#777;
     color:#fff;
-    font-family:'VT323',monospace;
-    font-size:22px;
+    font-family:'Minecraft', monospace;
+    font-size:20px;
     padding:4px 8px;
     outline:none; cursor:pointer;
     appearance:none; -webkit-appearance:none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath fill='white' d='M4 6l5 5 5-5z'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='white' d='M4 6l4 4 4-4z'/%3E%3C/svg%3E");
     background-repeat:no-repeat;
     background-position:right 8px center;
 }
 .f-select option { background:#111; color:#fff; }
 
 .f-btns { display:flex; gap:6px; }
-.f-btns .mc-btn { flex:1; height:40px; font-size:20px; }
+.f-btns .mc-btn { flex:1; height:38px; font-size:18px; }
 
 .done-wrap {
-    position:absolute; bottom:28%; left:50%; transform:translateX(-50%);
-    z-index:20; width:380px;
+    position:absolute; bottom:25%; left:50%; transform:translateX(-50%);
+    z-index:20; width:360px;
 }
 .done-wrap .mc-btn { width:100%; }
 
 @media(max-width:700px) {
-    .mc-title { font-size:55px; }
-    .btns-wrap { width:280px; }
-    .mojang-name { font-size:50px; }
-    .ep-body { flex-direction:column; align-items:center; gap:20px; }
-    .ep-form { min-width:240px; }
+    .mc-title { font-size:50px; }
+    .btns-wrap { width:260px; }
+    .mojang-name { font-size:45px; }
+    .ep-body { flex-direction:column; align-items:center; gap:15px; }
+    .ep-form { min-width:220px; }
+    .t-icon { width:44px; height:44px; }
 }
 </style>
 </head>
@@ -405,18 +402,18 @@ body {
 
 <!-- MAIN MENU -->
 <div id="menu" class="on">
-    <div class="menu-bg"></div>
+    <canvas id="worldCanvas"></canvas>
     <div class="menu-dim"></div>
 
     <div class="top-bar">
         <div class="top-group">
-            <div class="t-icon ham">☰</div>
-            <div class="t-icon bug">🐞</div>
+            <div class="t-icon ham" onclick="alert('Меню')">☰</div>
+            <div class="t-icon bug" onclick="alert('Eaglercraft')">🐞</div>
         </div>
         <div class="top-group">
-            <div class="t-icon pkm">ПКМ</div>
-            <div class="t-icon kbd">⌨</div>
-            <div class="t-icon fs">⛶</div>
+            <div class="t-icon pkm" onclick="alert('ПКМ')">ПКМ</div>
+            <div class="t-icon kbd" onclick="alert('Клавиатура')">⌨</div>
+            <div class="t-icon fs" onclick="toggleFullscreen()">⛶</div>
         </div>
     </div>
 
@@ -428,11 +425,11 @@ body {
     </div>
 
     <div class="btns-wrap">
-        <button class="mc-btn">Singleplayer</button>
-        <button class="mc-btn">Multiplayer</button>
+        <button class="mc-btn" onclick="alert('Singleplayer clicked')">Singleplayer</button>
+        <button class="mc-btn" onclick="alert('Multiplayer clicked')">Multiplayer</button>
         <div class="btn-row">
-            <div class="btn-globe">🌐</div>
-            <button class="mc-btn">Options...</button>
+            <div class="btn-globe" onclick="alert('Language')">🌐</div>
+            <button class="mc-btn" onclick="alert('Options clicked')">Options...</button>
             <button class="mc-btn" onclick="goProfile()">Edit Profile</button>
         </div>
     </div>
@@ -447,13 +444,13 @@ body {
 
     <div class="top-bar">
         <div class="top-group">
-            <div class="t-icon ham">☰</div>
-            <div class="t-icon bug">🐞</div>
+            <div class="t-icon ham" onclick="alert('Меню')">☰</div>
+            <div class="t-icon bug" onclick="alert('Eaglercraft')">🐞</div>
         </div>
         <div class="top-group">
-            <div class="t-icon pkm">ПКМ</div>
-            <div class="t-icon kbd">⌨</div>
-            <div class="t-icon fs">⛶</div>
+            <div class="t-icon pkm" onclick="alert('ПКМ')">ПКМ</div>
+            <div class="t-icon kbd" onclick="alert('Клавиатура')">⌨</div>
+            <div class="t-icon fs" onclick="toggleFullscreen()">⛶</div>
         </div>
     </div>
 
@@ -490,8 +487,8 @@ body {
                 </select>
             </div>
             <div class="f-btns">
-                <button class="mc-btn">Add Skin</button>
-                <button class="mc-btn">Clear List</button>
+                <button class="mc-btn" onclick="alert('Add Skin')">Add Skin</button>
+                <button class="mc-btn" onclick="alert('Clear List')">Clear List</button>
             </div>
         </div>
     </div>
@@ -502,20 +499,90 @@ body {
 </div>
 
 <script>
-setTimeout(function(){
-    var s=document.getElementById('splash');
-    s.classList.add('hide');
-    setTimeout(function(){ s.style.display='none'; },700);
-},2500);
+// Рисуем фон мира Minecraft
+function drawWorld() {
+    const canvas = document.getElementById('worldCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    
+    const w = canvas.width;
+    const h = canvas.height;
+    
+    // Небо
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.4);
+    skyGrad.addColorStop(0, '#87CEEB');
+    skyGrad.addColorStop(1, '#B0E0E6');
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h * 0.4);
+    
+    // Горы/земля
+    ctx.fillStyle = '#8B7355';
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.35);
+    for (let x = 0; x <= w; x += 50) {
+        ctx.lineTo(x, h * 0.35 + Math.sin(x * 0.01) * 30 + Math.random() * 20);
+    }
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.fill();
+    
+    // Трава
+    ctx.fillStyle = '#4A7C2E';
+    ctx.fillRect(0, h * 0.5, w, h * 0.5);
+    
+    // Вода
+    ctx.fillStyle = '#2A5A8A';
+    ctx.fillRect(0, h * 0.6, w * 0.4, h * 0.4);
+    
+    // Деревья (простые)
+    ctx.fillStyle = '#6B4423';
+    ctx.fillRect(w * 0.7, h * 0.4, 20, 60);
+    ctx.fillStyle = '#2D5016';
+    ctx.beginPath();
+    ctx.arc(w * 0.7 + 10, h * 0.35, 40, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.fillStyle = '#6B4423';
+    ctx.fillRect(w * 0.3, h * 0.45, 15, 50);
+    ctx.fillStyle = '#2D5016';
+    ctx.beginPath();
+    ctx.arc(w * 0.3 + 7, h * 0.4, 30, 0, Math.PI * 2);
+    ctx.fill();
+}
 
-function goProfile(){
+// Fullscreen
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => {
+            console.log('Fullscreen error:', err);
+        });
+    } else {
+        document.exitFullscreen();
+    }
+}
+
+// Переходы
+function goProfile() {
     document.getElementById('menu').classList.remove('on');
     document.getElementById('profile').classList.add('on');
 }
-function goMenu(){
+
+function goMenu() {
     document.getElementById('profile').classList.remove('on');
     document.getElementById('menu').classList.add('on');
 }
+
+// Splash screen
+setTimeout(function() {
+    var s = document.getElementById('splash');
+    s.classList.add('hide');
+    setTimeout(function() { s.style.display = 'none'; }, 500);
+}, 2000);
+
+// Инициализация
+window.addEventListener('load', drawWorld);
+window.addEventListener('resize', drawWorld);
 </script>
 </body>
 </html>
